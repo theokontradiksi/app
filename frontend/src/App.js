@@ -1,56 +1,45 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { Bell, ChevronDown, ClipboardPenLine, Gauge, Globe2, History, Radio, Settings2, Ship, Thermometer, Waves, Wind, X } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import "@/App.css";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const limits = { temp: [350, 450], pressure: [4.5, 3.5], vibration: [2, 6] };
+const labels = { id: { overview: "Ringkasan Mesin", telemetry: "Telemetry", maintenance: "Maintenance", history: "Riwayat", mode: "MODE SIMULASI", live: "LIVE", hours: "Running Hours", temp: "Temperatur Gas Exhaust", pressure: "Tekanan Lube Oil", vibration: "Vibration", health: "Engine Health Score", alerts: "Warning Maintenance", normal: "NORMAL", warning: "PERINGATAN", critical: "KRITIS", save: "Simpan Pembacaan", manual: "Input Operator", confidence: "Confidence", source: "Sumber", close: "Tutup" }, en: { overview: "Engine Overview", telemetry: "Telemetry", maintenance: "Maintenance", history: "History", mode: "SIMULATION MODE", live: "LIVE", hours: "Running Hours", temp: "Exhaust Gas Temperature", pressure: "Lube Oil Pressure", vibration: "Vibration", health: "Engine Health Score", alerts: "Maintenance Warnings", normal: "NORMAL", warning: "WARNING", critical: "CRITICAL", save: "Save Reading", manual: "Operator Input", confidence: "Confidence", source: "Source", close: "Close" } };
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+const seed = [
+  { running_hours: 12880, exhaust_temp: 419, lube_pressure: 3.72, vibration: 4.9, source: "PREDIKSI", timestamp: "2026-08-13T09:30:00Z" },
+  { running_hours: 12640, exhaust_temp: 401, lube_pressure: 3.86, vibration: 4.2, source: "AKTUAL", timestamp: "2026-08-10T09:30:00Z" },
+  { running_hours: 12100, exhaust_temp: 382, lube_pressure: 4.05, vibration: 3.7, source: "AKTUAL", timestamp: "2026-08-05T09:30:00Z" },
+  { running_hours: 11500, exhaust_temp: 368, lube_pressure: 4.22, vibration: 3.1, source: "AKTUAL", timestamp: "2026-07-30T09:30:00Z" },
+  { running_hours: 10800, exhaust_temp: 356, lube_pressure: 4.38, vibration: 2.5, source: "AKTUAL", timestamp: "2026-07-25T09:30:00Z" },
+];
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+function severity(d) { const values = [Math.max(0, (d.exhaust_temp - 350) / 100) * 40, Math.max(0, (4.5 - d.lube_pressure) / 1) * 30, Math.max(0, (d.vibration - 2) / 4) * 30]; return Math.min(100, Math.round(values.reduce((a, b) => a + b, 0))); }
+function state(score) { return score > 80 ? "critical" : score >= 50 ? "warning" : "normal"; }
+function formatTime(value) { return new Date(value).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); }
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+export default function App() {
+  const [lang, setLang] = useState("id"); const t = labels[lang];
+  const [mode, setMode] = useState("SIMULASI"); const [showForm, setShowForm] = useState(false); const [active, setActive] = useState("overview");
+  const [history, setHistory] = useState(seed); const [selected, setSelected] = useState("exhaust_temp");
+  const [reading, setReading] = useState(seed[0]); const [ack, setAck] = useState([]);
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+  useEffect(() => { axios.get(`${API}/telemetry`).then((r) => r.data.length && setHistory(r.data)).catch(() => {}); }, []);
+  useEffect(() => { if (mode !== "SIMULASI") return undefined; const timer = setInterval(() => setReading((old) => ({ ...old, running_hours: old.running_hours + 0.4, exhaust_temp: +(old.exhaust_temp + (Math.random() - .42) * 2).toFixed(1), lube_pressure: +(old.lube_pressure + (Math.random() - .55) * .03).toFixed(2), vibration: +(old.vibration + (Math.random() - .48) * .08).toFixed(2), timestamp: new Date().toISOString(), source: "SIMULASI" })), 4000); return () => clearInterval(timer); }, [mode]);
+  const score = severity(reading); const level = state(score); const chartData = useMemo(() => [...history.slice().reverse(), reading].map((d) => ({ time: formatTime(d.timestamp || Date.now()), value: selected === "exhaust_temp" ? d.exhaust_temp : selected === "lube_pressure" ? d.lube_pressure : selected === "vibration" ? d.vibration : d.running_hours })), [history, reading, selected]);
+  const metric = [{ key: "running_hours", label: t.hours, value: reading.running_hours.toFixed(0), unit: "hrs", icon: Gauge, delta: "+0.4 / live", tone: "info" }, { key: "exhaust_temp", label: t.temp, value: reading.exhaust_temp.toFixed(1), unit: "°C", icon: Thermometer, delta: "+2.1 vs baseline", tone: reading.exhaust_temp > 450 ? "critical" : reading.exhaust_temp > 400 ? "warning" : "normal" }, { key: "lube_pressure", label: t.pressure, value: reading.lube_pressure.toFixed(2), unit: "bar", icon: Waves, delta: "−0.78 vs baseline", tone: reading.lube_pressure < 3.5 ? "critical" : reading.lube_pressure < 4 ? "warning" : "normal" }, { key: "vibration", label: t.vibration, value: reading.vibration.toFixed(2), unit: "mm/s RMS", icon: Wind, delta: "+2.90 vs baseline", tone: reading.vibration > 6 ? "critical" : reading.vibration > 4 ? "warning" : "normal" }];
+  const alerts = metric.filter((m) => m.tone !== "normal");
+  const submit = async (event) => { event.preventDefault(); const form = new FormData(event.currentTarget); const next = { running_hours: +form.get("running_hours"), exhaust_temp: +form.get("exhaust_temp"), lube_pressure: +form.get("lube_pressure"), vibration: +form.get("vibration"), note: form.get("note"), source: "OPERATOR", timestamp: new Date().toISOString() }; setReading(next); setHistory((old) => [next, ...old]); setMode("OPERATOR"); setShowForm(false); axios.post(`${API}/telemetry`, next).catch(() => {}); };
+  return <div className="shell"><header className="topbar"><div className="brand"><div className="brand-mark"><Ship size={20} /></div><div><div className="brand-name">MAIN ENGINE <span>/ WATCH</span></div><div className="brand-sub">MV. NUSANTARA · ME-01</div></div></div><nav>{["overview", "telemetry", "maintenance", "history"].map((item) => <button data-testid={`nav-${item}-button`} className={active === item ? "nav-active" : ""} onClick={() => setActive(item)} key={item}>{t[item]}</button>)}</nav><div className="top-actions"><button data-testid="watch-header-language-toggle" className="icon-button" onClick={() => setLang(lang === "id" ? "en" : "id")}><Globe2 size={16} /> {lang.toUpperCase()}</button><button data-testid="operator-input-open-button" className="primary-button" onClick={() => setShowForm(true)}><ClipboardPenLine size={16} /> {t.manual}</button></div></header>
+    <main><section className="title-row"><div><div className="eyebrow">ENGINE ROOM · WATCHSTATION 04</div><h1>{t.overview}</h1><p className="subtitle">Predictive maintenance console <span className="status-dot" /> <strong>{t.live}</strong></p></div><div className="mode-switch"><span><Radio size={14} /> {mode === "SIMULASI" ? t.mode : "OPERATOR MODE"}</span><button data-testid="simulation-mode-toggle" onClick={() => setMode(mode === "SIMULASI" ? "OPERATOR" : "SIMULASI")}><span className={mode === "SIMULASI" ? "switch-on" : ""} /></button></div></section>
+    <section className="overview-strip"><div><span className="label">VESSEL</span><strong data-testid="vessel-name">MV. NUSANTARA</strong></div><div><span className="label">ENGINE ID</span><strong data-testid="engine-id">YANMAR 6EY18ALW</strong></div><div><span className="label">OPERATING MODE</span><strong className="green-text" data-testid="operating-mode">AT SEA / 78% LOAD</strong></div><div><span className="label">RUNNING HOURS</span><strong className="mono" data-testid="overview-running-hours">{reading.running_hours.toFixed(0)} h</strong></div><div><span className="label">LAST SYNC</span><strong className="mono" data-testid="last-sync">{formatTime(reading.timestamp || Date.now())} UTC</strong></div></section>
+    <div className="dashboard-grid"><section className="panel health-panel"><div className="panel-heading"><span className="label">{t.health}</span><span className={`severity-tag ${level}`} data-testid="engine-health-status">{t[level]}</span></div><div className="score-wrap"><div className={`score ${level}`} data-testid="engine-health-score">{100 - score}<small>/100</small></div><div><strong>HEALTH INDEX</strong><p>Weighted condition score</p></div></div><div className="health-bar"><span style={{ width: `${100 - score}%` }} /></div><div className="health-foot"><span>{t.confidence} <b data-testid="health-confidence">94.2%</b></span><span>DEGRADASI <b data-testid="degradation-score">{score}%</b></span></div><div className="recommendation"><span className="label">NEXT ACTION</span><strong data-testid="next-action">{level === "critical" ? "INSPEKSI SEGERA · CBM" : level === "warning" ? "JADWALKAN INSPEKSI" : "LANJUTKAN MONITORING"}</strong></div></section>
+      <section className="panel telemetry-panel"><div className="panel-heading"><span className="label">{t.telemetry} / LIVE SIGNALS</span><span className="source-chip" data-testid="telemetry-source"><span className="pulse" /> {reading.source || mode}</span></div><div className="metric-grid">{metric.map((m) => { const Icon = m.icon; return <button data-testid={`telemetry-${m.key.replace("_", "-")}`} className={`metric ${m.tone}`} key={m.key} onClick={() => m.key !== "running_hours" && setSelected(m.key)}><Icon size={18} /><span className="metric-label">{m.label}</span><strong>{m.value}<small>{m.unit}</small></strong><span className="metric-delta">{m.delta}</span><span className="threshold-line">BASELINE {m.key === "exhaust_temp" ? "350°C" : m.key === "lube_pressure" ? "4.5 bar" : m.key === "vibration" ? "2.0 mm/s" : "—"}</span></button>; })}</div></section>
+      <section className="panel chart-panel"><div className="panel-heading"><span><span className="label">PARAMETER TREND</span><span className="chart-title" data-testid="trend-chart-title"> / {selected === "exhaust_temp" ? t.temp : selected === "lube_pressure" ? t.pressure : t.vibration}</span></span><div className="chart-range"><button data-testid="chart-range-24h" className="selected">24H</button><button data-testid="chart-range-7d">7D</button></div></div><div className="chart-key"><span><i className="line-yellow" /> ACTUAL / SIMULATED</span><span><i className="line-red" /> THRESHOLD CRITICAL</span></div><div className="chart" data-testid="parameter-trend-chart" aria-label="Trend chart with telemetry values"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData}><defs><linearGradient id="signalFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffb000" stopOpacity={.22} /><stop offset="100%" stopColor="#ffb000" stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="#2b3940" strokeDasharray="2 5" vertical={false} /><XAxis dataKey="time" stroke="#78878b" fontSize={10} tickLine={false} /><YAxis stroke="#78878b" fontSize={10} tickLine={false} domain={selected === "exhaust_temp" ? [300, 480] : [0, selected === "vibration" ? 8 : 6]} /><Tooltip contentStyle={{ background: "#202d35", border: "1px solid #34444c", color: "#f4f1ea" }} /><ReferenceLine y={selected === "exhaust_temp" ? 450 : selected === "lube_pressure" ? 3.5 : 6} stroke="#ff5a52" strokeDasharray="4 4" /><Area type="monotone" dataKey="value" stroke="#ffb000" strokeWidth={2} fill="url(#signalFill)" /></AreaChart></ResponsiveContainer></div></section>
+      <aside className="panel alert-panel"><div className="panel-heading"><span className="label">{t.alerts}</span><span className="alert-count" data-testid="alert-count">{alerts.length}</span></div><div className="alert-list">{alerts.length ? alerts.map((a, i) => <div className={`alert-item ${a.tone}`} data-testid={`maintenance-alert-${a.tone}-${i}`} key={a.key}><div className="alert-icon"><Bell size={15} /></div><div><strong>{a.label}</strong><p>{a.tone === "critical" ? "Melewati batas kritis" : "Mendekati batas peringatan"}</p><span>{formatTime(Date.now())} · sensor ME-01</span></div>{!ack.includes(a.key) && <button data-testid={`ack-alert-${a.key}`} onClick={() => setAck([...ack, a.key])}>ACK</button>}</div>) : <div className="empty-alert"><Radio size={18} /><p>Tidak ada warning aktif</p></div>}</div><button data-testid="maintenance-view-all-button" className="text-button" onClick={() => setActive("maintenance")}>LIHAT SEMUA WARNING <ChevronDown size={14} /></button></aside>
+      <section className="panel history-panel"><div className="panel-heading"><span className="label">{t.history} / RECENT EVENTS</span><button data-testid="history-view-all-button" className="text-button" onClick={() => setActive("history")}>VIEW LOG <History size={14} /></button></div><div className="history-table"><div className="table-head"><span>WAKTU</span><span>PARAMETER</span><span>NILAI</span><span>SUMBER</span><span>STATUS</span></div>{history.slice(0, 4).map((d, i) => <div className="table-row" data-testid={`history-event-row-${i}`} key={`${d.timestamp}-${i}`}><span className="mono">{new Date(d.timestamp).toLocaleDateString("id-ID", { day: "2-digit", month: "short" })} <small>{formatTime(d.timestamp)}</small></span><span>{i % 2 ? "Lube Oil Pressure" : "Exhaust Gas Temp"}</span><span className="mono">{i % 2 ? `${d.lube_pressure} bar` : `${d.exhaust_temp} °C`}</span><span className="source-text">{d.source}</span><span className={`severity-tag ${state(severity(d))}`}>{state(severity(d)).toUpperCase()}</span></div>)}</div></section></div></main>
+    {showForm && <div className="modal-backdrop"><form className="modal" onSubmit={submit}><div className="modal-head"><div><span className="label">OPERATOR READING</span><h2>{t.manual}</h2></div><button data-testid="operator-input-close-button" type="button" className="icon-button" onClick={() => setShowForm(false)}><X size={18} /></button></div><div className="form-grid">{[["running_hours", "Running Hours", "h"], ["exhaust_temp", "Exhaust Gas Temp", "°C"], ["lube_pressure", "Lube Oil Pressure", "bar"], ["vibration", "Vibration", "mm/s"]].map(([name, label, unit]) => <label key={name}>{label}<div className="input-unit"><input data-testid={`operator-${name}-input`} required name={name} type="number" step="0.01" defaultValue={reading[name]} /><span>{unit}</span></div></label>)}</div><label>Catatan operator<textarea data-testid="operator-note-input" name="note" placeholder="Contoh: inspeksi visual selesai..." /></label><button data-testid="operator-reading-submit-button" className="primary-button submit" type="submit">{t.save}</button></form></div>}
+  </div>;
 }
-
-export default App;
