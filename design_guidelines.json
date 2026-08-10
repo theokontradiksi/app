@@ -1,0 +1,145 @@
+{
+  "project": {
+    "name": "MESIN UTAMA / Main Engine Watch",
+    "context": "Industrial predictive-maintenance dashboard",
+    "audience": ["Operator kapal", "Teknisi mesin", "Supervisor maintenance", "Mahasiswa magang"],
+    "language": "Bilingual Indonesian + English, Indonesian default",
+    "theme": "Dark control-room theme with optional light mode toggle",
+    "success_actions": ["Identify an unsafe parameter within seconds", "Understand combined engine health and prediction risk", "Record operator readings", "Acknowledge or schedule maintenance", "Review historical events and trends"],
+    "pdf_note": "No PDF file was present in /app. Use configurable threshold settings and clearly label simulated values until the source PDF is supplied; do not claim exact PDF-derived limits."
+  },
+  "design_concepts": [
+    {"name": "Night Watch Console", "probability": 0.34, "mix": ["SCADA control room", "Swiss information design", "maritime navigation instruments"], "feel": "calm vigilance", "recommendation": "Primary direction: dense, cardless dashboard with amber/red alarms and a large health score."},
+    {"name": "Engine Room Ledger", "probability": 0.22, "mix": ["industrial logbook", "editorial typography", "technical drawing"], "feel": "traceable and trustworthy", "recommendation": "Use for history and maintenance timeline surfaces."},
+    {"name": "Signal Tide", "probability": 0.18, "mix": ["waveform instrumentation", "nautical chart plotting", "kinetic typography"], "feel": "live and responsive", "recommendation": "Use subtle animated line traces for realtime charts, never decorative gradients."},
+    {"name": "Maintenance Flight Deck", "probability": 0.16, "mix": ["aviation cockpit", "operations research", "monospace terminal"], "feel": "decisive and precise", "recommendation": "Use for operator action states, acknowledgements, and risk ranking."},
+    {"name": "Warm Steel", "probability": 0.10, "mix": ["workshop patina", "museum label system", "utility dashboard"], "feel": "human and grounded", "recommendation": "Use restrained warm accents in empty and maintenance states."}
+  ],
+  "typography": {
+    "heading": "Barlow Condensed, 700/800; use for compact operational headings and status labels",
+    "body": "IBM Plex Sans, 400/500; readable at control-room distance",
+    "numeric": "IBM Plex Mono, 500/600; use for values, timestamps, thresholds and engine IDs",
+    "rules": ["H1 max text-4xl sm:text-5xl lg:text-6xl, but dashboard page title should generally be text-3xl", "Headings tracking-tight and leading-none", "Labels uppercase with tracking-[0.2em]", "Never use Inter, Roboto, Open Sans, Lato or Space Grotesk for headings", "Use tabular-nums for telemetry values"]
+  },
+  "colors": {
+    "archetype": "Swiss & High-Contrast with performance-pro alarm logic",
+    "background": "#10161B",
+    "surface": "#182229",
+    "surface_elevated": "#202D35",
+    "border": "#34444C",
+    "text": "#F4F1EA",
+    "muted_text": "#A9B4B6",
+    "primary_action": "#FFB000",
+    "normal": "#54C78A",
+    "warning": "#FFB000",
+    "critical": "#FF5A52",
+    "info": "#79A8FF",
+    "rules": ["Avoid pure black and pure gray; all neutrals are blue-tinted", "Do not use teal green or teal blue as dashboard primary", "Use color only for action, alarm state, trend emphasis and health status", "No full-screen gradients; use solid layered surfaces and fine grid lines", "Ensure normal text reaches at least 4.5:1 contrast and large text 3:1"]
+  },
+  "visual_enhancers": {
+    "texture": "Subtle CSS noise/grain overlay at low opacity on the shell; aria-hidden=true",
+    "surface": "Flat solid surfaces, 1px borders, no glass over data; slight hover lift only on actionable widgets",
+    "grid": "Technical grid borders with open edges and small coordinate marks",
+    "decorative_language": "Thin engineering tick marks, small vessel/engine identifiers, timestamp rails",
+    "forbidden": ["Generic purple AI gradient", "Full-screen gradient background", "Emoji icons", "Huge decorative hero imagery", "Transparent overlays behind text"]
+  },
+  "component_name": {
+    "app_shell": "MainEngineDashboard",
+    "header": "WatchHeader",
+    "overview": "EngineOverviewStrip",
+    "health": "HealthScorePanel",
+    "telemetry": "TelemetryMetricGrid",
+    "chart": "ParameterTrendChart",
+    "alerts": "MaintenanceAlertRail",
+    "history": "EventHistoryTimeline",
+    "manual_input": "OperatorReadingDialog",
+    "thresholds": "ThresholdSettingsDrawer",
+    "language": "LanguageToggle",
+    "toast": "Sonner"
+  },
+  "component_path": {
+    "existing_ui": "/app/frontend/src/components/ui/",
+    "implementation_files": ["/app/frontend/src/App.js", "/app/frontend/src/App.css", "/app/frontend/src/index.css"],
+    "note": "Use .js files, not .tsx files. Reuse shadcn primitives for Dialog, Drawer, Select, Input, Tabs, Badge, Progress, Table and Sonner."
+  },
+  "grids": {
+    "dashboard": "Mobile-first grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 or gap-6; high-density mode",
+    "spans": ["Health score col-span-1", "Primary telemetry/chart col-span-2 row-span-2", "Alert rail col-span-1 row-span-2", "History col-span-full"],
+    "rules": ["Grid children must be direct children", "Use align-items:start unless a widget explicitly needs stretch", "No equal-square bento grid", "Use p-6 or p-8 inside bordered containers", "Leave no jagged bottoms in related data panels"]
+  },
+  "layouts": {
+    "header": "Solid dark header with hard bottom border; brand, vessel selector, live indicator, 4 desktop nav links (Overview, Telemetry, Maintenance, History), language toggle, operator action button",
+    "main": "Desktop two-zone composition: left 3-column telemetry workspace, right narrow alert rail; mobile stacks alerts directly below overview",
+    "overview_strip": "Vessel name, engine ID, operating mode, running hours, last sync and simulation/manual mode",
+    "health_panel": "Large 0-100 combined health score, confidence, risk tier, recommended next action; show score explanation on demand",
+    "telemetry": "Four metric blocks: running hours, exhaust gas temperature, lube oil pressure, vibration. Each shows current value, unit, threshold marker and delta",
+    "charts": "One primary selectable trend chart with parameter tabs and 24h/7d range; pair chart with threshold bands and event markers",
+    "alerts": "Critical/warning/normal rail sorted by severity, timestamp and sensor; each alert has acknowledge and inspect actions",
+    "history": "Timeline/table hybrid with date, parameter, event, operator and action; provide empty state and filter controls",
+    "manual_entry": "Shadcn Dialog with labeled Input fields and Select for mode/source; never use native select or date input",
+    "break_pattern": "Breaks the typical centered SaaS layout by making the alert rail a persistent operational edge, matching a bridge watchstander\u2019s scan path."
+  },
+  "data_and_behavior": {
+    "simulation": "Generate telemetry updates every 3-5 seconds with bounded realistic drift and occasional warning event; show SIMULATED badge prominently",
+    "manual": "Operator can enter all four readings, optional note and source; manual save creates a timeline event and updates visible values",
+    "thresholds": "Thresholds are configurable per parameter with normal/warning/critical bands. Display source as Configurable / PDF reference pending when exact PDF values are unavailable",
+    "health_score": "Weighted composite: temperature 30%, lube oil pressure 25%, vibration 25%, running-hour maintenance proximity 20%; show component contribution and confidence",
+    "maintenance": "Risk state transitions: Normal, Monitor, Maintenance due, Critical. Never rely on color alone; include text, icon and numeric severity",
+    "notifications": "Use Sonner for saved readings, acknowledged alerts and validation errors",
+    "bilingual": "Store labels in an object map and toggle ID/EN without changing data keys; preserve units and abbreviations"
+  },
+  "motion": {
+    "entrance": "Stagger dashboard sections by 60ms with opacity and translateY",
+    "realtime": "Animate only chart path/value emphasis and live dot; avoid flashing alarm panels",
+    "interactions": "Buttons use transform translateY(-1px), background-color and color transitions; cards use border-color and box-shadow transitions",
+    "loading": "Use skeleton blocks for telemetry and chart while data initializes",
+    "reduced_motion": "Wrap nonessential animation in prefers-reduced-motion: reduce and disable transforms/animated chart transitions",
+    "rule": "Never use transition: all"
+  },
+  "accessibility": {
+    "test_ids": "Every button, link, input, menu, alert, key metric, status and confirmation message must have stable kebab-case data-testid attributes",
+    "examples": ["watch-header-language-toggle", "engine-health-score", "telemetry-exhaust-temperature", "maintenance-alert-critical", "operator-reading-submit-button", "history-event-row-0"],
+    "keyboard": "All controls reachable by keyboard; visible high-contrast focus ring",
+    "charts": "Provide aria-label summary, visible legend, threshold labels and text alternative; use color-blind-safe green/amber/red plus icons and words",
+    "forms": "Associate labels, show units outside input, validate ranges and announce errors",
+    "contrast": "Maintain WCAG AA minimum; avoid muted text on elevated surfaces when below 4.5:1"
+  },
+  "media": {
+    "needed": false,
+    "image_urls": [],
+    "reason": "This is a data-heavy operational dashboard; imagery would compete with telemetry and no placeholder images are permitted."
+  },
+  "3d_libraries": {
+    "use": false,
+    "reason": "Clarity and scanability beat immersion for main engine monitoring. Use SVG/CSS chart visuals only.",
+    "steps_if_added_later": ["Lazy-load only", "Keep canvas background rgba(0,0,0,0) if used", "Provide text equivalent", "Do not place 3D between operator and critical alert"]
+  },
+  "research_descriptors": [
+    "Industrial dark monitoring examples favor high-contrast surfaces, restrained alarm colors and dense KPI panels for extended low-light viewing.",
+    "Predictive-maintenance dashboard patterns place the north-star health metric top-left, alerts near the top, and use progressive disclosure for sensor detail.",
+    "Trend charts should be paired with context such as threshold bands, risk, confidence, MTBF/MTTR or recommended actions rather than raw lines alone."
+  ],
+  "instructions_to_main_agent": [
+    "Build a functional dashboard in /app/frontend using React JavaScript and Tailwind.",
+    "Use Indonesian as the default language with an ID/EN toggle.",
+    "Implement automatic simulated telemetry and manual operator entry; clearly label simulation mode.",
+    "Implement realtime-looking trend charts, configurable threshold warnings, composite health score, maintenance status and event history.",
+    "Do not invent exact PDF threshold values because no PDF exists in the workspace; make thresholds editable and mark PDF reference pending.",
+    "Use Recharts if already available; otherwise use accessible SVG charts without adding unnecessary dependencies.",
+    "Use Shadcn interaction primitives and Sonner. Do not use native select, date input or custom inaccessible dialogs.",
+    "Keep every key interactive/informational element tagged with data-testid."
+  ],
+  "GENERAL_UI_UX_DESIGN_GUIDELINES": [
+    "Use generous spacing, left-aligned operational content and clear hierarchy.",
+    "Prefer cardless rectangular panels with 1px blue-tinted borders and subtle hover lift.",
+    "Headers must have solid or opaque background; never complete transparent surfaces under content.",
+    "Use only one primary action color and reserve alarm colors for states.",
+    "Every interactive control needs hover, active, focus and reduced-motion behavior.",
+    "Never hide desktop navigation links behind a hamburger; use hamburger only on mobile.",
+    "Customize scrollbars without adding gutter.",
+    "Use no AI-assistant emojis or placeholder URLs.",
+    "Validate mobile layouts: images, if later introduced, must not exceed 80vh.",
+    "Keep content visible and useful when data is empty, delayed or unavailable."
+  ],
+  "implementation_status": "Design handoff complete; frontend implementation is the next step."
+}
