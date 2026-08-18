@@ -43,6 +43,13 @@ Buatkan dashboard monitoring predictive maintenance main engine kapal untuk proj
 - Bilingual labels (ID/EN).
 - Backend pytest suite 3/3 passing; frontend Playwright 95% passing.
 
+## Implemented (2026-06 — Alarm & Baseline Auditor)
+- Live Alarm Sound: Web Audio square-wave beep (880Hz, 0.35s) fires once each time a parameter NEWLY enters critical zone; mute toggle in header (`alarm-mute-toggle`, Volume2/VolumeX).
+- Baseline Auditor: panel with 3 baseline cards + source badge (PDF REFERENSI / OVERRIDE · nama senior) + original-PDF-values note on overridden params.
+- Override lifecycle: operator proposes (PENDING) → Senior Engineer fills name + SETUJUI/TOLAK → only APPROVED overrides become active and drive warnings, health score, metric labels, and chart critical ReferenceLine.
+- Backend: GET /api/baselines, GET/POST /api/baselines/overrides, POST /api/baselines/overrides/{id}/decision (Mongo collection `baseline_overrides`). Directional validation (e.g., lube critical must be < baseline).
+- Tested: pytest 8/8 backend + Playwright full lifecycle, 100%/100% (iteration_3.json).
+
 ## Backlog
 - **P1**: Backend `/api/summary/weekly` endpoint so PDF matches server-authoritative aggregation.
 - **P1**: Toast reappear on repair-save (Playwright missed it — cosmetic, but harden).
