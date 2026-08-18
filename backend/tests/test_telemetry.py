@@ -30,3 +30,8 @@ def test_post_telemetry_and_verify_response():
     assert data["source"] == payload["source"]
     assert data["running_hours"] == payload["running_hours"]
     assert "id" in data and "timestamp" in data
+    # Verify persistence via GET
+    get_resp = requests.get(f"{BASE_URL}/api/telemetry", timeout=15)
+    assert get_resp.status_code == 200
+    ids = [item["id"] for item in get_resp.json()]
+    assert data["id"] in ids

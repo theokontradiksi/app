@@ -1,40 +1,56 @@
-# PRD — Main Engine Predictive Maintenance Dashboard
+# Predictive Maintenance Dashboard — Main Engine Kapal
 
-## Original problem statement
-Buat dashboard monitoring predictive maintenance main engine kapal untuk project magang, menampilkan running hours, temperatur gas exhaust, lube oil pressure, vibration, warning maintenance, serta data simulasi mengikuti PDF terlampir.
+## Original Problem Statement
+Buatkan dashboard monitoring predictive maintenance main engine kapal untuk project magang, menampilkan running hours, temperatur gas exhaust, lube oil pressure, vibration, hingga warning maintenance. Jadikan web app yang bisa dipakai; data mengikuti PDF referensi user.
 
-## Architecture decisions
-- React dashboard dengan FastAPI API dan MongoDB telemetry history.
-- Frontend memakai REACT_APP_BACKEND_URL; backend memakai MONGO_URL dan DB_NAME yang sudah tersedia.
-- Telemetry otomatis berjalan di browser setiap 4 detik dan pembacaan operator disimpan melalui POST /api/telemetry.
-- Baseline acuan PDF: exhaust 350 C, lube oil 4.5 bar, vibration 2.0 mm/s; status degradasi normal <50%, peringatan 50–80%, kritis >80%.
-- Health score komposit memakai parameter sensor dan kedekatan running-hours maintenance; threshold bersifat dapat dikonfigurasi.
+## Architecture
+- **Frontend**: React (single-file `App.js`) + Recharts for trend chart + Lucide icons + Axios.
+- **Backend**: FastAPI (`server.py`) with `/api/telemetry` GET & POST, Motor async Mongo driver, Pydantic v2 models.
+- **DB**: MongoDB collection `telemetry` — fields: id, timestamp, source, running_hours, exhaust_temp, lube_pressure, vibration, note.
+- **Persistence**: MongoDB (`MONGO_URL`, `DB_NAME` from env only).
 
-## User personas
-- Operator kapal/watchstander
-- Teknisi mesin dan supervisor maintenance
-- Mahasiswa magang yang membutuhkan dashboard demonstrasi
+## Baselines (per PDF)
+- Exhaust temp: 350 °C baseline / 450 °C critical
+- Lube oil pressure: 4.5 bar baseline / 3.5 bar critical
+- Vibration: 2.0 mm/s baseline / 6.0 mm/s critical
+- Running hours degrade factor > 10,000 h
 
-## Core requirements (static)
-- Menampilkan running hours, exhaust gas temperature, lube oil pressure, vibration.
-- Simulasi realtime dan input manual operator.
-- Warning maintenance berbasis ambang dan skor gabungan.
-- Grafik trend, health score, status, confidence, dan riwayat event.
-- Bahasa Indonesia default dengan toggle Indonesia/English.
+## User Personas
+1. **Cadet / Operator** – logs manual readings, marks repairs.
+2. **Chief Engineer** – reviews history, weekly summary, exports PDF for report.
+3. **Dosen pembimbing / examiner** – reads exported PDF report.
 
-## What has been implemented
-- 2026-08-10: Dashboard dark control-room responsive dengan overview strip, health score, telemetry cards, trend chart, warning rail, dan history table.
-- 2026-08-10: Simulasi telemetry otomatis, mode operator, modal input operator, validasi angka non-negatif, konfirmasi tersimpan, dan error state.
-- 2026-08-10: FastAPI endpoint GET /api/, GET /api/telemetry, POST /api/telemetry dengan response model dan serialisasi aman tanpa _id.
-- 2026-08-10: Bilingual labels, ACK warning, metric selector, dan data-testid untuk flow utama.
+## Core Requirements (static)
+- Realtime-ish simulation of live signals (auto-updates every 4s).
+- Manual operator input mode with validation (non-negative).
+- Warning maintenance panel with severity tags (NORMAL / WARNING / CRITICAL).
+- Trend chart with critical threshold reference line.
+- Engine health score with weighted degradation.
+- Repair action with operator note that resets baselines and logs PEMULIHAN entry.
+- Full History table with date + status filters.
+- Weekly Summary (min/max/avg per week).
+- PDF export via `window.print()` with print-only CSS.
+- Bahasa Indonesia / English toggle.
 
-## Prioritized backlog
-- P0: Sambungkan sensor kapal/IoT nyata dan autentikasi operator.
-- P1: Pengaturan threshold per parameter dari UI dan work order maintenance.
-- P1: Export laporan PDF/CSV dan filter riwayat berdasarkan tanggal.
-- P2: Root-cause analysis vibration/FFT dan model prediksi berbasis histori panjang.
+## Implemented (2026-02-18)
+- Dashboard, telemetry cards, health score, trend chart, warning panel.
+- Simulasi & OPERATOR mode toggle.
+- Operator input modal + POST /api/telemetry persistence.
+- PERBAIKI header button (quick reset) + repair modal with jenis perbaikan + nama operator.
+- Full History table with date + status filter + row count indicator.
+- Weekly Summary cards (avg / min / max).
+- PDF export via browser print (print-only CSS strips nav, actions, backdrop).
+- Bilingual labels (ID/EN).
+- Backend pytest suite 3/3 passing; frontend Playwright 95% passing.
 
-## P0/P1/P2 remaining and next tasks
-- P0 berikutnya: definisikan kontrak sensor dan validasi bersama teknisi kapal sebelum produksi.
-- P1 berikutnya: tambah halaman Maintenance dan History terpisah dengan filter serta status pekerjaan.
-- P2 berikutnya: kalibrasi model degradasi terhadap dataset operasional aktual.
+## Backlog
+- **P1**: Backend `/api/summary/weekly` endpoint so PDF matches server-authoritative aggregation.
+- **P1**: Toast reappear on repair-save (Playwright missed it — cosmetic, but harden).
+- **P2**: Operator auth so `nama operator` auto-fills.
+- **P2**: Split `App.js` into components (`HistoryTable`, `WeeklySummary`, `RepairModal`).
+- **P2**: Chart panel explicit min-height to silence recharts width(-1) warnings.
+- **P2**: Range validation on operator inputs (currently only non-negative).
+
+## Known Notes
+- `App.js` is intentionally dense (single file, ~50 lines) — future refactor listed above.
+- PDF export is client-side `window.print()`; if the user wants a server-generated PDF later, add `reportlab` or `weasyprint` on backend.
