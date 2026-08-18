@@ -72,6 +72,10 @@ Buatkan dashboard monitoring predictive maintenance main engine kapal untuk proj
 - Print CSS: .dashboard-grid now display:block in print with only rul-panel & schedule-panel visible (others hidden); both styled white/black with borders, checkbox state + TERJADWAL/SELESAI tags printed.
 - Fixed pre-existing print bug: `.panel` dark background leaked into print (base rule defined after old print rule) — strong overrides appended, Full History/Weekly now print white correctly. Verified via print-media emulation screenshots.
 
+## Implemented (2026-06 — Health score forecast)
+- Health panel shows "PROYEKSI SKOR HARI BERIKUTNYA": projected health % for H+1/3/7/14/30 with dates, computed from per-parameter linear slopes × hours-per-day, colored by projected severity level. Print-friendly styling included. Verified via screenshot (94→71% over 30 days).
+- Cleaned leftover TEST_ override/telemetry docs from testing agent runs (app back to PDF-default baselines).
+
 ## Backlog
 - **P1**: Backend `/api/summary/weekly` endpoint so PDF matches server-authoritative aggregation.
 - **P1**: Toast reappear on repair-save (Playwright missed it — cosmetic, but harden).
