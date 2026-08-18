@@ -68,6 +68,10 @@ Buatkan dashboard monitoring predictive maintenance main engine kapal untuk proj
 ## Implemented (2026-06 — Nav scroll)
 - Topbar nav buttons (Summary/Telemetry/Maintenance/Riwayat) now smooth-scroll to their sections (ids section-telemetry/-maintenance/-history; overview → top). "LIHAT SEMUA WARNING" and "VIEW LOG" buttons scroll too. `.panel{scroll-margin-top:88px}` offsets the sticky header. Verified via Playwright scroll positions.
 
+## Implemented (2026-06 — RUL & schedule in PDF export)
+- Print CSS: .dashboard-grid now display:block in print with only rul-panel & schedule-panel visible (others hidden); both styled white/black with borders, checkbox state + TERJADWAL/SELESAI tags printed.
+- Fixed pre-existing print bug: `.panel` dark background leaked into print (base rule defined after old print rule) — strong overrides appended, Full History/Weekly now print white correctly. Verified via print-media emulation screenshots.
+
 ## Backlog
 - **P1**: Backend `/api/summary/weekly` endpoint so PDF matches server-authoritative aggregation.
 - **P1**: Toast reappear on repair-save (Playwright missed it — cosmetic, but harden).
