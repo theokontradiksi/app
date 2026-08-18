@@ -54,6 +54,11 @@ Buatkan dashboard monitoring predictive maintenance main engine kapal untuk proj
 - Trend chart shows a dot on every data point (yellow ring, activeDot on hover).
 - X-axis dates formatted dd/mm/yy (id-ID) and chart data sorted chronologically by timestamp (was blind reverse).
 
+## Implemented (2026-06 — Chart range filter + RUL prediction)
+- 24H/7D/ALL chart range buttons actually filter data; 24H/7D bounded to [now-range, now] (no future PREDIKSI leak), 24H uses HH:mm labels, live simulation trail (max 120 pts) feeds the 24H view.
+- Prediksi Sisa Umur panel: linear regression of each parameter vs running_hours → estimated hours remaining to critical threshold, rate per 100h, ETA date (via hours-per-day regression), tone coloring (<500h critical, <1500h warning), STABIL state when trend not degrading.
+- Verified via screenshots (range switching + RUL values).
+
 ## Backlog
 - **P1**: Backend `/api/summary/weekly` endpoint so PDF matches server-authoritative aggregation.
 - **P1**: Toast reappear on repair-save (Playwright missed it — cosmetic, but harden).
