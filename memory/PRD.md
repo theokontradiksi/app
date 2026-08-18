@@ -50,6 +50,10 @@ Buatkan dashboard monitoring predictive maintenance main engine kapal untuk proj
 - Backend: GET /api/baselines, GET/POST /api/baselines/overrides, POST /api/baselines/overrides/{id}/decision (Mongo collection `baseline_overrides`). Directional validation (e.g., lube critical must be < baseline).
 - Tested: pytest 8/8 backend + Playwright full lifecycle, 100%/100% (iteration_3.json).
 
+## Implemented (2026-06 — Chart visual edit)
+- Trend chart shows a dot on every data point (yellow ring, activeDot on hover).
+- X-axis dates formatted dd/mm/yy (id-ID) and chart data sorted chronologically by timestamp (was blind reverse).
+
 ## Backlog
 - **P1**: Backend `/api/summary/weekly` endpoint so PDF matches server-authoritative aggregation.
 - **P1**: Toast reappear on repair-save (Playwright missed it — cosmetic, but harden).
