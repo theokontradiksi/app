@@ -74,6 +74,7 @@ Buatkan dashboard monitoring predictive maintenance main engine kapal untuk proj
 
 ## Implemented (2026-06 — Health score forecast)
 - Health panel shows "PROYEKSI SKOR HARI BERIKUTNYA": projected health % for H+1/3/7/14/30 with dates, computed from per-parameter linear slopes × hours-per-day, colored by projected severity level. Print-friendly styling included. Verified via screenshot (94→71% over 30 days).
+- Forecast date picker (like daily-log filter): pick any future date → highlighted card shows projected score %, H+n, and severity tag (e.g., 01/02/27 → 0% KRITIS). Hidden in print; picker min = today.
 - Cleaned leftover TEST_ override/telemetry docs from testing agent runs (app back to PDF-default baselines).
 
 ## Backlog
