@@ -118,6 +118,60 @@ async def decide_override(override_id: str, payload: OverrideDecision):
         raise HTTPException(404, "Usulan override tidak ditemukan atau sudah diputuskan")
     return doc
 
+class MaintenanceTask(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    parameter: str
+    due_date: str
+    hours_left: float
+    done: bool = False
+    completed_at: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class TaskSuggestion(BaseModel):
+    parameter: str
+    due_date: str
+    hours_left: float
+
+class ScheduleSync(BaseModel):
+    tasks: list[TaskSuggestion]
+
+class TaskToggle(BaseModel):
+    done: bool
+
+@api.get("/maintenance/schedule", response_model=list[MaintenanceTask])
+async def get_schedule():
+    return await db.maintenance_tasks.find({}, {"_id": 0}).sort("due_date", 1).to_list(20)
+
+@api.post("/maintenance/schedule/sync", response_model=list[MaintenanceTask])
+async def sync_schedule(payload: ScheduleSync):
+    for task in payload.tasks:
+        if task.parameter not in PDF_BASELINES:
+            raise HTTPException(400, "Parameter tidak dikenal")
+        existing = await db.maintenance_tasks.find_one({"parameter": task.parameter})
+        if existing:
+            if not existing.get("done"):
+                await db.maintenance_tasks.update_one(
+                    {"parameter": task.parameter},
+                    {"$set": {"due_date": task.due_date, "hours_left": task.hours_left}},
+                )
+        else:
+            item = MaintenanceTask(**task.model_dump())
+            await db.maintenance_tasks.insert_one(item.model_dump())
+    return await db.maintenance_tasks.find({}, {"_id": 0}).sort("due_date", 1).to_list(20)
+
+@api.post("/maintenance/schedule/{parameter}/toggle", response_model=MaintenanceTask)
+async def toggle_task(parameter: str, payload: TaskToggle):
+    doc = await db.maintenance_tasks.find_one_and_update(
+        {"parameter": parameter},
+        {"$set": {"done": payload.done,
+                  "completed_at": datetime.now(timezone.utc).isoformat() if payload.done else ""}},
+        projection={"_id": 0}, return_document=True,
+    )
+    if not doc:
+        raise HTTPException(404, "Jadwal inspeksi tidak ditemukan")
+    return doc
+
 @api.get("/telemetry", response_model=list[Telemetry])
 async def get_telemetry():
     docs = await db.telemetry.find({}, {"_id": 0}).sort("timestamp", -1).to_list(120)

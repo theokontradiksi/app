@@ -59,6 +59,12 @@ Buatkan dashboard monitoring predictive maintenance main engine kapal untuk proj
 - Prediksi Sisa Umur panel: linear regression of each parameter vs running_hours → estimated hours remaining to critical threshold, rate per 100h, ETA date (via hours-per-day regression), tone coloring (<500h critical, <1500h warning), STABIL state when trend not degrading.
 - Verified via screenshots (range switching + RUL values).
 
+## Implemented (2026-06 — Jadwal Maintenance Otomatis)
+- RUL suggestions turned into inspection tasks: due_date = ETA-to-critical minus 7 days (min tomorrow), synced per degrading parameter to Mongo `maintenance_tasks` (one doc/parameter).
+- Backend: GET /api/maintenance/schedule, POST /api/maintenance/schedule/sync (upsert, preserves done), POST /api/maintenance/schedule/{param}/toggle.
+- Frontend: SARAN INSPEKSI panel with checkbox rows — TERJADWAL → SELESAI + completion date + strikethrough, open-count chip, persists across reload, uncheck reopens.
+- Tested: 6/6 new pytest (17/17 full backend suite) + Playwright toggle/persistence/regression, 100%/100% (iteration_4.json).
+
 ## Backlog
 - **P1**: Backend `/api/summary/weekly` endpoint so PDF matches server-authoritative aggregation.
 - **P1**: Toast reappear on repair-save (Playwright missed it — cosmetic, but harden).
