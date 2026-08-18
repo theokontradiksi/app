@@ -65,6 +65,9 @@ Buatkan dashboard monitoring predictive maintenance main engine kapal untuk proj
 - Frontend: SARAN INSPEKSI panel with checkbox rows — TERJADWAL → SELESAI + completion date + strikethrough, open-count chip, persists across reload, uncheck reopens.
 - Tested: 6/6 new pytest (17/17 full backend suite) + Playwright toggle/persistence/regression, 100%/100% (iteration_4.json).
 
+## Implemented (2026-06 — Nav scroll)
+- Topbar nav buttons (Summary/Telemetry/Maintenance/Riwayat) now smooth-scroll to their sections (ids section-telemetry/-maintenance/-history; overview → top). "LIHAT SEMUA WARNING" and "VIEW LOG" buttons scroll too. `.panel{scroll-margin-top:88px}` offsets the sticky header. Verified via Playwright scroll positions.
+
 ## Backlog
 - **P1**: Backend `/api/summary/weekly` endpoint so PDF matches server-authoritative aggregation.
 - **P1**: Toast reappear on repair-save (Playwright missed it — cosmetic, but harden).
